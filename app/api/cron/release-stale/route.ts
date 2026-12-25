@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   try {
     const released = await releaseStaleOrders(30);
     return NextResponse.json({ ok: true, released });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ error: 'Failed to release stale orders' }, { status: 500 });
   }
 }

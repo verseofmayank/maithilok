@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a reproducible problem in a local demo.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For security or privacy concerns, follow SECURITY.md. Never include customer records, order links, tokens, credentials or raw traces."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use only demo orders and fictional records. Identify the affected page or command.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Revision, Node version, browser and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Impact and additional context
+      description: Include only redacted examples. Leave out environment files and private URLs.

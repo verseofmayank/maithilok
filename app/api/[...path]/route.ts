@@ -16,7 +16,14 @@ import {
 import { logActivity } from '@/lib/activity';
 import { orderText, paymentNotifications } from '@/lib/notifications';
 import { site } from '@/lib/site';
-import { addressSchema, cartSchema, email, enquirySchema, passwordSchema } from '@/lib/validation';
+import {
+  addressSchema,
+  cartSchema,
+  email,
+  enquirySchema,
+  loginPasswordSchema,
+  passwordSchema,
+} from '@/lib/validation';
 import { markPaid, quote, readiness, releaseStaleOrders } from '@/lib/commerce';
 import { sendMail, mailConfigured, ownerEmail } from '@/lib/mail';
 import { z, ZodError } from 'zod';
@@ -384,7 +391,7 @@ export async function POST(request: NextRequest, context: Context) {
         return json({ user: profile(user) });
       }
       if (action === 'login') {
-        const data = z.object({ email, password: z.string().min(1).max(128) }).parse(body);
+        const data = z.object({ email, password: loginPasswordSchema }).parse(body);
         const user = await db.user.findUnique({ where: { email: data.email } });
         const valid = await bcrypt.compare(
           data.password,
@@ -498,8 +505,8 @@ export async function POST(request: NextRequest, context: Context) {
             'We received your message',
             `Namaste,\n\nThank you for writing to Maithilok. We have received your message and will reply within one working day.\n\nFor anything urgent, call or WhatsApp us at ${site.phone}.\n\nTeam Maithilok\nDarbhanga, Bihar`,
           );
-      } catch (error) {
-        console.error('Enquiry email failed', error);
+      } catch {
+        console.error('Enquiry email failed');
       }
       await logActivity('ENQUIRY', `${data.type} from ${data.name}: ${data.subject}`, {
         email: data.email,
@@ -618,7 +625,7 @@ export async function POST(request: NextRequest, context: Context) {
               where: { id: order.id },
               data: { status: 'CANCELLED', paymentStatus: 'FAILED' },
             });
-            console.error('Razorpay order creation failed', order.number, error);
+            console.error('Razorpay order creation failed');
             for (const item of order.items as { variantId: string; quantity: number }[])
               await tx.variant.update({
                 where: { id: item.variantId },
@@ -850,8 +857,8 @@ export async function POST(request: NextRequest, context: Context) {
                 ? `Good news! Your Maithilok order ${order.number} is on its way from Darbhanga.\n\nCourier: ${data.courier || '-'}\nTracking number: ${data.trackingCode || '-'}${data.trackingUrl ? `\nTrack here: ${data.trackingUrl}` : ''}\n\nTeam Maithilok`
                 : `Your Maithilok order ${order.number} has been delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, reply to this email within 48 hours.\n\nTeam Maithilok`,
             );
-          } catch (error) {
-            console.error('Shipping email failed', error);
+          } catch {
+            console.error('Shipping email failed');
           }
       } else if (entity === 'enquiries') {
         const data = z

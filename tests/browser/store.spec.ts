@@ -9,7 +9,9 @@ const run = Date.now().toString(36),
 test.afterAll(async () => db.$disconnect());
 test('storefront, variants, persistent bag and demo checkout', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hero h1')).toBeVisible();
+  const heroHeading = page.locator('.hero').getByRole('heading', { level: 1 });
+  await expect(heroHeading).toHaveCount(1);
+  await expect(heroHeading).toBeVisible();
   await page.locator('.hero').getByRole('link', { name: 'Shop Ghee' }).click();
   await page.getByRole('heading', { name: 'Cow Ghee', exact: true }).click();
   await page.getByRole('button', { name: '1kg ₹1,499' }).click();
@@ -55,7 +57,7 @@ test('customer account, wishlist and private admin protection', async ({ page })
   await page.goto('/register');
   await page.getByLabel('Full name', { exact: true }).fill('QA Account');
   await page.getByLabel('Email address', { exact: true }).fill(email);
-  await page.getByLabel('Password (12+ characters)', { exact: true }).fill(password);
+  await page.getByLabel(/^Password \(\d+\+ characters\)$/).fill(password);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL('/account');
   await expect(page.getByRole('heading', { name: 'Hello, QA.' })).toBeVisible();
@@ -128,6 +130,12 @@ test('authorized admin can update product and storefront reflects changes', asyn
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL('/admin');
   await expect(page.getByRole('heading', { name: 'Launch readiness' })).toBeVisible();
+  await page.goto('/admin/orders');
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Export CSV' }).click();
+  const csv = await download;
+  expect(csv.suggestedFilename()).toBe('maithilok-orders.csv');
+  expect(await csv.failure()).toBeNull();
   await page.goto('/admin/products');
   const row = page.getByRole('row').filter({ hasText: 'Cow Ghee' }).first();
   await row.getByRole('button', { name: 'Edit product' }).click();

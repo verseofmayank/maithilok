@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -18,6 +18,7 @@ import {
   Phone,
   MessageCircle,
 } from 'lucide-react';
+import { MIN_PASSWORD_LENGTH, newPasswordError, passwordHelp } from '@/lib/password-policy';
 import { useStore } from './store-provider';
 import { api, Button, ButtonLink, Heading, Empty } from './ui';
 import { money, states } from '@/lib/utils';
@@ -33,7 +34,17 @@ const addressFields = [
   ['pin', 'PIN code', 'text'],
   ['landmark', 'Landmark (optional)', 'text'],
 ];
-function Fields({ register, errors, fields }: { register: any; errors: any; fields: string[][] }) {
+function Fields({
+  register,
+  errors,
+  fields,
+  newPassword = false,
+}: {
+  register: any;
+  errors: any;
+  fields: string[][];
+  newPassword?: boolean;
+}) {
   return (
     <>
       {fields.map(([key, label, type]) => (
@@ -42,6 +53,9 @@ function Fields({ register, errors, fields }: { register: any; errors: any; fiel
           <input
             {...register(key, {
               required: !label.includes('optional'),
+              ...(key === 'password' && newPassword
+                ? { validate: (value: string) => newPasswordError(value) || true }
+                : {}),
               ...(key === 'pin'
                 ? { pattern: /^[1-9]\d{5}$/ }
                 : key === 'phone'
@@ -49,19 +63,27 @@ function Fields({ register, errors, fields }: { register: any; errors: any; fiel
                   : {}),
             })}
             type={type}
+            aria-describedby={key === 'password' && newPassword ? 'password-hint' : undefined}
+            aria-invalid={!!errors[key]}
             autoComplete={
-              key === 'email'
-                ? 'email'
-                : key === 'name'
-                  ? 'name'
-                  : key === 'phone'
-                    ? 'tel'
-                    : undefined
+              key === 'password'
+                ? newPassword
+                  ? 'new-password'
+                  : 'current-password'
+                : key === 'email'
+                  ? 'email'
+                  : key === 'name'
+                    ? 'name'
+                    : key === 'phone'
+                      ? 'tel'
+                      : undefined
             }
             maxLength={key === 'phone' ? 10 : key === 'pin' ? 6 : undefined}
           />
           {errors[key] && (
-            <span className="field-error">Please enter a valid {label.toLowerCase()}.</span>
+            <span className="field-error" role="alert">
+              {errors[key].message || `Please enter a valid ${label.toLowerCase()}.`}
+            </span>
           )}
         </label>
       ))}
@@ -253,7 +275,7 @@ export function Checkout({ liveReady }: { liveReady: boolean }) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<any>({ defaultValues: { state: 'Bihar' } });
@@ -264,8 +286,7 @@ export function Checkout({ liveReady }: { liveReady: boolean }) {
     [addresses, setAddresses] = useState<any[]>([]),
     [idempotency, setIdempotency] = useState(() => crypto.randomUUID()),
     [coupon, setCoupon] = useState('');
-  const state = watch('state'),
-    pin = watch('pin');
+  const [state, pin] = useWatch({ control, name: ['state', 'pin'] });
   useEffect(() => {
     setCoupon(sessionStorage.getItem('maithilok-coupon') || '');
     api('account')
@@ -455,6 +476,7 @@ export function Checkout({ liveReady }: { liveReady: boolean }) {
   );
 }
 export function AuthForm({ mode = 'login', admin = false }: { mode?: string; admin?: boolean }) {
+  const choosingPassword = mode === 'register' || mode === 'reset';
   const {
     register,
     handleSubmit,
@@ -526,7 +548,9 @@ export function AuthForm({ mode = 'login', admin = false }: { mode?: string; adm
               ? 'Enter your email and we’ll send you a link to reset your password.'
               : 'Good to have you here.'}
         </p>
+        {choosingPassword && <p id="password-hint">{passwordHelp}</p>}
         <Fields
+          newPassword={choosingPassword}
           register={register}
           errors={errors}
           fields={[
@@ -536,9 +560,7 @@ export function AuthForm({ mode = 'login', admin = false }: { mode?: string; adm
               ? [
                   [
                     'password',
-                    mode === 'register' || mode === 'reset'
-                      ? 'Password (6+ characters)'
-                      : 'Password',
+                    choosingPassword ? `Password (${MIN_PASSWORD_LENGTH}+ characters)` : 'Password',
                     'password',
                   ],
                 ]

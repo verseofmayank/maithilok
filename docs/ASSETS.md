@@ -1,17 +1,19 @@
-# Maithilok assets
+# Storefront assets
 
-Original editable SVG identity: `public/branding/` (symbol and bilingual light/dark wordmarks), with favicon in `public/icons/`. The web header animates the two exact wordmarks in a fixed-size container and honors reduced-motion preferences.
+The editable identity and bilingual wordmarks live in `public/branding/`. Icons are in `public/icons/`. Catalogue and banner imagery uses WebP files alongside SVG assets and a social preview image. Some paths are generated from product slugs, and saved settings can reference earlier filenames.
 
-The built-in image-generation tool created the banner and 16 catalogue concepts. Their final workspace destinations are `public/banners/ghee-hero.png`, four PNGs in `public/products/`, and twelve PNGs in `public/categories/`. Original SVG replacement slots are retained. All photographs are AI-generated illustrative concepts, not evidence of actual packaging, manufacturing, ingredients or product appearance. Replace or approve them against real goods before launch. In particular, generated package graphics are concept art; the authoritative logo system is the editable SVG identity.
+The catalogue includes AI-generated illustrations. They are design concepts. Confirm packaging, appearance, ingredients and rights against the actual goods before commercial use. Keep creative briefs and production source material outside the public tree.
 
-## Prompt set
+## Changing an image
 
-Banner: premium editorial product mockup of a glass jar of golden cow ghee with a brushed gold lid and cream Maithilok / Cow Ghee label, limestone plinth, brass bowl and spoon, natural linen, warm ivory daylight and forest-green shadow. No official claims, seals, certifications, or mandatory label fabrication.
+1. Confirm the right to use and distribute the proposed image. Keep a private copy of its provenance.
+2. Check the gallery, catalogue, banner and social previews at multiple viewport sizes. Preserve meaningful alternative text.
+3. Review stored image references before retiring a file. Two identical files can serve different public URLs.
 
-Each catalogue asset was generated separately using this shared prompt:
+The optional `scripts/assets.py` generator rewrites SVG files. Use it only in a disposable copy and review the output. Admin uploads accept JPEG, PNG and WebP up to 5 MiB and require persistent storage. Uploads are disabled on Vercel.
 
-> Use case: product-mockup. Square premium ecommerce studio photograph of [subject]. Warm ivory seamless background, limestone surface, soft daylight from upper left, subtle realistic shadow. Minimal tasteful composition, central subject fills 70 percent, exceptionally realistic food textures. Original illustrative concept for Indian food brand Maithilok. No extra text, logos, certification, official claims, seals or fabricated mandatory labels. Consistent premium photography for a food catalogue. Not a collage.
+## Licensing boundaries
 
-Subjects: cow ghee 500g, cow ghee 1kg (cream labels, forest-green type); buffalo ghee 500g, buffalo ghee 1kg (cream labels, burgundy type); makhana, thekua, sattu, mango pickle, papad, chura, tilkut, lai, khaja, traditional sweets, traditional snacks, and a forest-green gift hamper. Jar prompts explicitly requested the English brand/product name and the relevant weight.
+The [MIT License](../LICENSE) covers the original Maithilok application source code only. Branding, logos, wordmarks, packaging, product photography, illustrations, catalogue copy and other proprietary content remain all rights reserved and require separate permission before reuse or redistribution. Do not add assets unless the project has established the right to license them.
 
-Admin → Product images supports PNG/JPEG/WebP uploads without code changes. Removing an image from a gallery preserves the file. Uploaded filenames are random and file signatures are inspected. Uploads are private-admin-only, under 5 MB, and SVG uploads are rejected to avoid active content. Local uploads require persistent storage when deploying.
+Third-party code, fonts and media retain their own terms. The bundled Manrope font has its own [license](../public/fonts/OFL-Manrope.txt).

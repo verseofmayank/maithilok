@@ -71,8 +71,8 @@ export async function POST(request: Request) {
       }
     }
     return reply({ received: true });
-  } catch (error) {
-    console.error('Webhook processing failed', error);
+  } catch {
+    console.error('Webhook processing failed');
     return reply({ error: 'Unable to process event' }, 500);
   }
 }

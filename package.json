@@ -51,5 +51,11 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "@prisma/config@6.19.3": {
+      "effect": "3.22.6",
+      "deepmerge-ts": "8.0.3"
+    }
   }
 }

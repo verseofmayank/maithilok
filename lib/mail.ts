@@ -76,8 +76,8 @@ export async function sendMail(
 export async function notifyOwner(subject: string, text: string, replyTo?: string) {
   try {
     return await sendMail(ownerEmail(), `[Maithilok] ${subject}`, text, { replyTo });
-  } catch (error) {
-    console.error('Owner notification failed', error);
+  } catch {
+    console.error('Owner notification failed');
     return false;
   }
 }

@@ -303,13 +303,10 @@ export function Admin({ section, name }: { section: string; name: string }) {
             </Button>
           )}
           {section === 'orders' && (
-            <Button
-              className="secondary"
-              onClick={() => window.location.assign('/api/admin/export')}
-            >
+            <a className="button secondary" href="/api/admin/export" download>
               <Download size={16} />
               Export CSV
-            </Button>
+            </a>
           )}
         </div>
         {error && !edit && (

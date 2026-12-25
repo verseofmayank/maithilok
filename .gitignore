@@ -1,8 +1,7 @@
 node_modules/
 .next/
-.env
-.env.*
-!.env.example
+.env*
+!/.env.example
 *.db
 *.db-*
 .npm-cache/
@@ -13,4 +12,28 @@ public/uploads/
 *.tsbuildinfo
 .vercel
 release/
-.env*
+
+# Local credentials, database copies and generated exports
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.db.bak
+*.log
+/exports/
+/backups/
+/coverage/
+/blob-report/
+/playwright/.cache/
+/README-LOCAL.txt
+.DS_Store
+Thumbs.db
+
+# Internal working documents and creative briefs
+/CLAUDE-HANDOFF.md
+/docs/image-prompts.md

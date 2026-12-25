@@ -1,127 +1,126 @@
 # Maithilok · मैथिल लोक
 
-Working commerce preview for Maithilok, a food brand from **Darbhanga, Bihar**. **Management, logs, payments and hosting: see [Owner guide](docs/OWNER-GUIDE.md).** Commercial launch requirements remain in [LAUNCH.md](LAUNCH.md).
+Maithilok is a storefront and order-management application for a food brand from Darbhanga, Bihar. It pairs a customer shopping flow with tools to manage products, shipping, enquiries and fulfilment. The sample catalogue includes cow and buffalo ghee. Upcoming products can be displayed without making them purchasable.
 
-Built with Next.js App Router, TypeScript, Tailwind CSS, Radix accessible dialogs, Lucide, Motion, Prisma, Zod and React Hook Form.
+[Public storefront](https://maithilok.vercel.app/) · [Local testing](docs/TESTING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-**From Mithila, To Your Home**  
-**मिथिला की परंपरा, आपके घर तक**
+The local demo works without a payment account, email service or hosted database. A reachable public website does not establish whether payments are enabled, what inventory exists or how many orders have been processed.
 
-## Live demo
+## What works
 
-**https://maithilok.vercel.app**
+| Area | Implemented behavior |
+| --- | --- |
+| Storefront | Category navigation, search, sorting, variant galleries, wishlist, persistent bag, responsive pages and metadata |
+| Checkout | Guest and account orders, server-side totals in integer paise, coupons, delivery rules and demo confirmation |
+| Accounts | Registration, sign-in, password reset, saved addresses, order history and private order tracking |
+| Operations | Catalogue and stock editing, order status, shipping and courier details, CSV exports, enquiries and activity records |
+| Reviews | Eligibility based on paid, delivered live purchases, with moderation before public display |
+| Integrations | Razorpay order creation and verification, signed payment events, optional Gmail or SMTP mail and scheduled reservation cleanup |
 
-Deployed on Vercel (Node 22) against Neon PostgreSQL. Real checkout stays disabled until the launch checks and production environment switch are enabled. Optional Gmail/SMTP credentials enable email notifications; no email connection is assumed. Customer events are saved in Admin → Activity log. Admin → Integrations & help shows configuration status without revealing secrets. `npm run admin:create` creates an owner in the currently configured database; the default local SQLite database is separate from production Neon.
+Demo orders carry `DEMO_SIMULATED` payment status. They do not take payment, decrement live inventory or count as live sales. Seeded stock and prices are fixtures. Live checkout has a separate readiness check for site configuration, shipping, gateway configuration, store approvals and product disclosures. These checks do not certify commercial readiness.
 
-Production builds run `npm run vercel-build`: PostgreSQL client generation, `prisma migrate deploy`, the idempotent seed (which also upgrades old copy and image paths) and `next build`. Required environment variables: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEXT_PUBLIC_SITE_URL`, `LIVE_COMMERCE_ENABLED=false`.
+## Run a local demo
 
-## Quick start
-
-Requirements: Node.js 22 LTS (or a supported version for the installed Next.js release), npm, and a modern browser.
+Use an up-to-date Node.js 22.x release, npm and a recent browser. Start in a fresh clone with no inherited database or provider settings. Run the following commands in a POSIX shell.
 
 ```bash
-cd /mnt/c/Users/mayank/Downloads/Maithilok
-npm install --cache .npm-cache
-# First setup only: copy .env.example to .env if .env does not already exist.
+git clone https://github.com/verseofmayank/maithilok.git
+cd maithilok
+cp -n .env.example .env
+npm ci
 npm run setup
 npm run dev
 ```
 
-Preview: **http://localhost:3100**. Development listens on port 3100. No paid domain, hosted database, payment account, or email account is needed for demo shopping. On this Windows/WSL environment the folder is Downloads/Maithilok. Do not replace an existing `.env` containing your settings.
+Open [localhost on port 3100](http://localhost:3100/). The dev and start scripts listen on all interfaces. Use a private development machine or run `npx next dev --hostname 127.0.0.1 --port 3100` for loopback only.
+
+**Check the database target before setup or tests.** The sample URL selects `prisma/dev.db`. Setup generates the SQLite client, applies migrations and writes seed data. It can update catalogue copy and image paths. Never run it or the test suite against a shared store. Keep existing local environment files intact.
+
+### Account passwords
+
+New registrations, reset passwords and new administrator accounts require at least 15 Unicode code points and at most 72 UTF-8 bytes. The byte limit prevents silent truncation by the existing bcrypt implementation. Use a unique passphrase or a password manager. Sign-in still accepts previously valid passwords, including shorter ones. No automatic password migration is required.
+
+### Optional local admin
+
+Run `npm run admin:create` against a disposable database and visit [admin sign-in](http://localhost:3100/admin/login). The script creates a new account and refuses to overwrite an existing one. There is no seeded administrator password. Use a private interactive terminal. The password prompt hides input when both streams are terminals. Use a unique password and avoid recording it in command history.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Shop[Storefront] --> App[Next.js App Router]
+    Admin[Admin console] --> App
+    App --> Routes[Node route handlers]
+    Routes --> Rules[Validation, sessions and commerce rules]
+    Rules --> DB[Prisma]
+    DB --> SQLite[Local SQLite]
+    DB --> PG[Hosted PostgreSQL]
+    Routes --> Mail[Optional Gmail or SMTP]
+    Routes --> Pay[Razorpay]
+    Pay --> Webhook[Signed webhook]
+    Webhook --> Rules
+    Cron[Scheduled cleanup] --> Rules
+```
+
+- **Application** uses Next.js 16, React 19, TypeScript, Tailwind CSS, Radix Dialog, Motion, Lucide, React Hook Form and Zod.
+- **Data** uses Prisma 6. SQLite migrations live in `prisma/migrations/`. PostgreSQL has its own schema and migration history in `prisma/postgresql/`.
+- **Server** routes live under `app/api/`. The catch-all route handles store and admin requests. Payment notifications and scheduled cleanup have dedicated routes. Shared logic lives in `lib/`.
+- **Testing** uses the Node test runner with tsx and Playwright for browser workflows.
+
+### Payment and deployment boundaries
+
+Prices are recalculated on the server. Live orders reserve inventory. The payment workflow checks gateway details and signed events. Full processed refunds update the order. A partial-refund ledger and end-to-end provider testing remain outstanding.
+
+The Vercel build command generates a PostgreSQL client, applies migrations, runs the seed and builds Next.js. **Do not run `npm run vercel-build` for local verification.** The ordinary build command skips those deployment operations. Local admin uploads require persistent storage and are disabled on Vercel. See the [store management guide](docs/OWNER-GUIDE.md), [asset guidance](docs/ASSETS.md), [deployment notes](docs/DEPLOYMENT.md) and [release checklist](LAUNCH.md).
+
+## Environment reference
+
+Start from [.env.example](.env.example). Next.js can include `NEXT_PUBLIC_*` values in browser code. Keep all connection strings, credentials and private contact details out of that namespace.
+
+| Variables | Use |
+| --- | --- |
+| `DATABASE_URL` | SQLite file for local work or pooled PostgreSQL URL for the hosted schema |
+| `DATABASE_URL_UNPOOLED` | Direct PostgreSQL URL for migration operations |
+| `NEXT_PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` | Canonical origin and optional comma-separated additional origins. Use HTTPS for hosted sessions. |
+| `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_ADDRESS_LINE1`, `NEXT_PUBLIC_ADDRESS_PIN` | Public business contact fields. The template uses fictitious values. |
+| `LIVE_COMMERCE_ENABLED`, `NEXT_PUBLIC_ALLOW_TEST_CHECKOUT` | Live-commerce switch and optional demo choice when live checkout is ready. Keep both false locally. |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Gateway configuration for the operator. Leave blank for demo work. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Optional Gmail transport, preferred when both values exist |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Alternative mail transport and sender |
+| `OWNER_NOTIFY_EMAIL` | Optional operator notification recipient. Defaults to the store contact. |
+| `ALLOW_LOCAL_RESET_PREVIEW` | Development-only reset preview. Leave false in shared environments. |
+| `CRON_SECRET` | Server-only authorization for scheduled cleanup |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional private process inputs for the one-time admin command |
+
+The hosting platform supplies `VERCEL` and `VERCEL_URL` where applicable. Framework commands manage `NODE_ENV`. No production credentials belong in CI.
+
+## Verify changes
+
+Run setup once against an isolated SQLite database, then run the following checks.
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
-npm start
 ```
 
-`npm start` and `npm run dev` use the same port; run one at a time. The build uses the local seeded database. For a fresh checkout, run setup before building.
+For browser checks, stop the dev server, start `npm start`, and run `npm run test:browser` from another terminal in the same environment. The suite writes QA records. See [testing](docs/TESTING.md) for browser requirements and cleanup.
 
-## Admin setup
+## Roadmap
 
-No admin password is seeded, exposed in the storefront, or committed. Create your own authorized account:
+These are proposed next steps. They have no release dates.
 
-```bash
-npm run admin:create
-```
+1. Track upstream Prisma configuration dependencies, evaluate multi-factor authentication for administrators and define retention for activity data.
+2. Automate PostgreSQL checks and rehearse recovery from backup. Exercise payment events and mail with isolated provider accounts.
+3. Add durable media storage, delivery retries and a partial-refund ledger. Extend accessibility and browser regression checks.
 
-The interactive command asks for an email and a new password of at least 6 characters. Input is visible in the local terminal, so use it in a private terminal. For automation, provide `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a secure environment, never source files or shell history. The script refuses to overwrite an existing account.
+## Maintenance and contributions
 
-Sign in at **http://localhost:3100/admin/login**. Admin sessions are random, stored hashed in the database, and delivered through HTTP-only SameSite cookies. Use HTTPS in production; cookie security follows the configured site URL.
+**Mayank Kumar Karn** ([@verseofmayank](https://github.com/verseofmayank)) maintains Maithilok. The maintainer reviews application changes, schema migrations, release readiness and reports about security or privacy. See the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md) and [change history](CHANGELOG.md).
 
-Admin features: dashboard and readiness checks; product, variant, price, stock and image editors; category/subcategory hierarchy; orders, fulfillment, courier tracking and CSV export; customers; enquiries and response drafts; coupons; state/PIN/weight shipping rules; hero, story and announcement editing; policy drafts; business settings; live-only sales analytics. Product removal is reversible unpublishing/archiving, preserving records and assets.
+## Licensing and assets
 
-## Catalogue and storefront
+Original Maithilok application source code is released under the [MIT License](LICENSE), Copyright 2026 Mayank Kumar Karn. This license applies to the original application source code only.
 
-- Cow Ghee: 500g ₹799; 1kg ₹1,499.
-- Buffalo Ghee: 500g ₹699; 1kg ₹1,399.
-- All prices are integer paise in the database; the server calculates every quote and order.
-- Future products have `COMING_SOON` status and no purchasable variants, prices or stock.
-- Initial ghee stock is **demo fixture stock**, not a claim about actual inventory. Demo orders do not decrement it.
-- Search, suggestions, category/subcategory and price filters, sorting, variant selection, quantity control, persistent bag, accessible bag drawer, wishlist, related and recently viewed products.
-- Accounts, profile, saved addresses, order history, registration, login/logout, password reset; guest checkout and private token-based order tracking.
-- Newsletter consent and enquiries are persisted even without email delivery.
-- Public story, journal, FAQ, contact and clearly labelled policy drafts.
-- Metadata, canonical URLs, Open Graph, sitemap, robots, semantic HTML, responsive images, reduced motion and mobile layouts.
-
-## Demo versus real payments
-
-Demo checkout is fully functional locally. It creates an order marked `DEMO` and `DEMO_SIMULATED`. The UI explicitly states that no payment or shipment occurs. Demo revenue is excluded from live analytics. With no shipping rules, the demo uses a clearly labelled ₹0 simulated shipping fee; this is not a commercial shipping offer.
-
-Live checkout is disabled by default and requires all of:
-
-1. `LIVE_COMMERCE_ENABLED=true` in the server environment.
-2. An HTTPS `NEXT_PUBLIC_SITE_URL`.
-3. Store settings with FSSAI information and owner approvals for legal, shipping, payments and commerce activation.
-4. Active shipping rules matching the delivery address.
-5. All active products with verified ingredients, nutrition, storage, shelf life, manufacturer, marketer, FSSAI, batch, MRP and net quantity disclosures.
-6. Razorpay key ID, secret, and webhook secret.
-
-Server payment order creation, HMAC signature verification, captured-payment reconciliation and signed webhook handling are implemented. Amount, currency and gateway order must match. A client callback alone never marks an order paid. Configure `/api/payments/webhook` for `payment.captured` and `refund.processed`. The webhook updates full refunds only after a signed processed event; partial refunds need a future ledger extension. Refund requests in admin are requests, not completed refunds. Process actual refunds through Razorpay until a dedicated refund workflow is approved and tested.
-
-Live gateway calls have **not** been exercised without credentials. Test them in Razorpay test mode, including duplicate webhooks, abandonment, failed capture, late capture after cancellation and refunds, before accepting payments. Review inventory reservations and add scheduled reconciliation/expiration for abandoned pending orders before launch.
-
-## Email
-
-Optional SMTP variables are in `.env.example`. Gmail requires correctly configured application credentials or an approved OAuth transport; this project provides SMTP, not a completed Gmail OAuth connection. No Gmail account is connected by default. Enquiries remain stored if notifications fail. Admin replies are not reported as sent without a successful configured send.
-
-For local development only, `ALLOW_LOCAL_RESET_PREVIEW=true` makes a password-reset URL available in the response when SMTP is absent. The code additionally requires `NODE_ENV=development`. Disable this variable outside local development. Production reset responses never expose tokens.
-
-## Database and migration
-
-SQLite via Prisma is the zero-service development database. `prisma/schema.prisma`, SQL migrations and the idempotent seed live in the repo. The schema uses portable string statuses, integer money, relational identifiers and JSON; a PostgreSQL provider variant is in `prisma/postgresql/schema.prisma`.
-
-SQLite migration SQL is not PostgreSQL SQL. To use a hosted PostgreSQL database, create a **new PostgreSQL migration baseline** from that schema, generate its client, deploy the baseline to an empty target, and explicitly migrate/export reviewed data. Do not apply SQLite migration files to PostgreSQL. Back up the original local database and verify counts and order totals before switching. See [deployment notes](docs/DEPLOYMENT.md).
-
-## Project structure
-
-```text
-app/                        App Router public/admin pages, metadata, API handlers
-  [[...slug]]/              Public page routing and server catalogue reads
-  admin/[[...slug]]/        Role-protected administration
-  api/[...path]/           Validated storefront and admin APIs
-  api/payments/webhook/     Signed Razorpay reconciliation
-components/                 Storefront, accessible UI, checkout, account, admin
-lib/                        Prisma, authentication, validation, commerce, email
-prisma/                     Schema, local migrations, idempotent seed
-  postgresql/               PostgreSQL-compatible provider schema
-public/
-  branding/                 Editable SVG symbol and bilingual wordmarks
-  products/                 Four illustrative product concepts and SVG slots
-  categories/               Future food concepts and SVG slots
-  banners/                  Hero concept
-  illustrations/            Reserved for future owned artwork
-  icons/                    SVG favicon
-  uploads/                  Admin uploads (ignored; persistent storage required)
-scripts/                    Admin creation and original SVG asset generator
-tests/                      Commerce validation and browser journeys
-docs/                       Deployment, testing, assets and launch notes
-```
-
-## Before commercial launch
-
-Complete FSSAI and business onboarding; verify all food and packaging disclosures; finalize tax/invoice handling with the business adviser; replace/approve concept images; set real stock; finalize shipping zones, serviceability and costs; approve legal drafts and operational contact details; complete payment onboarding and gateway tests; configure SMTP; move to production PostgreSQL and persistent image/object storage; configure TLS, domain, backups, monitoring and distributed abuse controls; arrange regular dependency/security reviews. Validate refunds, inventory reconciliation and recovery procedures with real operational staff.
-
-The application can use a temporary hosting subdomain and later a custom domain. No domain availability or ownership is assumed. Nothing is published by this setup.
+Branding, logos, wordmarks, packaging, product photography, illustrations, catalogue copy and other proprietary content are not licensed under MIT and remain all rights reserved unless separate permission is granted, including when embedded in code or fixtures. No permission is granted to use customer information, transaction records or private operating data. Third-party code, fonts and media retain their own terms. See the [asset guide](docs/ASSETS.md) and [Manrope font license](public/fonts/OFL-Manrope.txt).

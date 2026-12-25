@@ -36,8 +36,8 @@ export async function logActivity(
         meta: options.meta || {},
       },
     });
-  } catch (error) {
-    console.error('Activity log failed', error);
+  } catch {
+    console.error('Activity log failed');
   }
   if (options.notify) {
     const { subject, text, replyTo } = options.notify;

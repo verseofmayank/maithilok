@@ -50,8 +50,8 @@ export async function paymentNotifications(order: OrderLike & { status: string }
           `Order confirmed: ${order.number}`,
           `Namaste ${(order.address as Record<string, string>).name},\n\nThank you for shopping with Maithilok! Your payment is confirmed.\n\n${orderText(order)}\n\nWe pack every order in Darbhanga and will email you the courier tracking details once it ships.\n\nTeam Maithilok\n${site.phone}`,
         );
-      } catch (error) {
-        console.error('Customer confirmation email failed', error);
+      } catch {
+        console.error('Customer confirmation email failed');
       }
     });
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { newPasswordError } from './password-policy';
 import { states } from './utils';
 export const email = z.string().trim().toLowerCase().email().max(254);
 export const addressSchema = z.object({
@@ -34,4 +35,10 @@ export const enquirySchema = z.object({
   message: z.string().trim().min(10).max(5000),
   type: z.enum(['General enquiry', 'Product enquiry', 'Order support']),
 });
-export const passwordSchema = z.string().min(6, 'Use at least 6 characters').max(128);
+export const passwordSchema = z.string().superRefine((value, ctx) => {
+  const message = newPasswordError(value);
+  if (message) ctx.addIssue({ code: 'custom', message });
+});
+
+// Preserve the original login contract, including passwords created before this policy.
+export const loginPasswordSchema = z.string().min(1).max(128);
