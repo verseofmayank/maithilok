@@ -14,3 +14,7 @@ public/uploads/
 .vercel
 release/
 .env*
+
+# Internal working documents and creative briefs
+/CLAUDE-HANDOFF.md
+/docs/image-prompts.md
