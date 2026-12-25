@@ -16,7 +16,14 @@ import {
 import { logActivity } from '@/lib/activity';
 import { orderText, paymentNotifications } from '@/lib/notifications';
 import { site } from '@/lib/site';
-import { addressSchema, cartSchema, email, enquirySchema, passwordSchema } from '@/lib/validation';
+import {
+  addressSchema,
+  cartSchema,
+  email,
+  enquirySchema,
+  loginPasswordSchema,
+  passwordSchema,
+} from '@/lib/validation';
 import { markPaid, quote, readiness, releaseStaleOrders } from '@/lib/commerce';
 import { sendMail, mailConfigured, ownerEmail } from '@/lib/mail';
 import { z, ZodError } from 'zod';
@@ -384,7 +391,7 @@ export async function POST(request: NextRequest, context: Context) {
         return json({ user: profile(user) });
       }
       if (action === 'login') {
-        const data = z.object({ email, password: z.string().min(1).max(128) }).parse(body);
+        const data = z.object({ email, password: loginPasswordSchema }).parse(body);
         const user = await db.user.findUnique({ where: { email: data.email } });
         const valid = await bcrypt.compare(
           data.password,

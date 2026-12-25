@@ -55,7 +55,7 @@ test('customer account, wishlist and private admin protection', async ({ page })
   await page.goto('/register');
   await page.getByLabel('Full name', { exact: true }).fill('QA Account');
   await page.getByLabel('Email address', { exact: true }).fill(email);
-  await page.getByLabel('Password (12+ characters)', { exact: true }).fill(password);
+  await page.getByLabel(/^Password \(\d+\+ characters\)$/).fill(password);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL('/account');
   await expect(page.getByRole('heading', { name: 'Hello, QA.' })).toBeVisible();
