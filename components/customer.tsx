@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -275,7 +275,7 @@ export function Checkout({ liveReady }: { liveReady: boolean }) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<any>({ defaultValues: { state: 'Bihar' } });
@@ -286,8 +286,7 @@ export function Checkout({ liveReady }: { liveReady: boolean }) {
     [addresses, setAddresses] = useState<any[]>([]),
     [idempotency, setIdempotency] = useState(() => crypto.randomUUID()),
     [coupon, setCoupon] = useState('');
-  const state = watch('state'),
-    pin = watch('pin');
+  const [state, pin] = useWatch({ control, name: ['state', 'pin'] });
   useEffect(() => {
     setCoupon(sessionStorage.getItem('maithilok-coupon') || '');
     api('account')

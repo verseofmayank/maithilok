@@ -128,6 +128,12 @@ test('authorized admin can update product and storefront reflects changes', asyn
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL('/admin');
   await expect(page.getByRole('heading', { name: 'Launch readiness' })).toBeVisible();
+  await page.goto('/admin/orders');
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Export CSV' }).click();
+  const csv = await download;
+  expect(csv.suggestedFilename()).toBe('maithilok-orders.csv');
+  expect(await csv.failure()).toBeNull();
   await page.goto('/admin/products');
   const row = page.getByRole('row').filter({ hasText: 'Cow Ghee' }).first();
   await row.getByRole('button', { name: 'Edit product' }).click();
