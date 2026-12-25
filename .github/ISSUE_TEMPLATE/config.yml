@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security and privacy
+    url: https://github.com/verseofmayank/maithilok/blob/main/SECURITY.md
+    about: Read the private reporting guidance before sharing any details.

@@ -1,0 +1,22 @@
+name: Feature proposal
+description: Suggest an improvement to a shopping, operations or development workflow.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who is affected and what are they trying to do?
+      description: Use fictional examples and omit personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Proposed behavior and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Alternatives and trade-offs
+      description: Consider accessibility, data handling, demo checkout and compatibility.

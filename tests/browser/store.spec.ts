@@ -9,7 +9,9 @@ const run = Date.now().toString(36),
 test.afterAll(async () => db.$disconnect());
 test('storefront, variants, persistent bag and demo checkout', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hero h1')).toBeVisible();
+  const heroHeading = page.locator('.hero').getByRole('heading', { level: 1 });
+  await expect(heroHeading).toHaveCount(1);
+  await expect(heroHeading).toBeVisible();
   await page.locator('.hero').getByRole('link', { name: 'Shop Ghee' }).click();
   await page.getByRole('heading', { name: 'Cow Ghee', exact: true }).click();
   await page.getByRole('button', { name: '1kg ₹1,499' }).click();

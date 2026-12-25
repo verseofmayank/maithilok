@@ -12,4 +12,8 @@ The catalogue includes AI-generated illustrations. They are design concepts. Con
 
 The optional `scripts/assets.py` generator rewrites SVG files. Use it only in a disposable copy and review the output. Admin uploads accept JPEG, PNG and WebP up to 5 MiB and require persistent storage. Uploads are disabled on Vercel.
 
-The bundled Manrope font has its own [license](../public/fonts/OFL-Manrope.txt). See the [README](../README.md) for project licensing status.
+## Licensing boundaries
+
+The [MIT License](../LICENSE) covers the original Maithilok application source code only. Branding, logos, wordmarks, packaging, product photography, illustrations, catalogue copy and other proprietary content remain all rights reserved and require separate permission before reuse or redistribution. Do not add assets unless the project has established the right to license them.
+
+Third-party code, fonts and media retain their own terms. The bundled Manrope font has its own [license](../public/fonts/OFL-Manrope.txt).
